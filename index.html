@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smooth Scroll Video Background</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        background: #111;
+        color: white;
+        overflow-x: hidden;
+      }
+
+      /* Total scroll space */
+      .scroll-track {
+        height: 500vh;
+        position: relative;
+      }
+
+      /* Real background layer */
+      .video-bg {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -2;
+        overflow: hidden;
+      }
+
+      video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      /* Dark overlay */
+      .video-bg::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.35);
+      }
+
+      /* Content sections */
+      .section {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        text-align: center;
+      }
+
+      .box {
+        max-width: 700px;
+        background: rgba(0, 0, 0, 0.45);
+        padding: 2rem;
+        border-radius: 16px;
+        backdrop-filter: blur(6px);
+      }
+
+      h1 {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+      }
+
+      h2 {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+      }
+
+      p {
+        font-size: 1.1rem;
+        line-height: 1.7;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Fixed Background Video -->
+    <div class="video-bg">
+      <video
+        id="scrollVideo"
+        muted
+        playsinline
+        preload="auto"
+        disablepictureinpicture
+      >
+        <source src="output.mp4" type="video/mp4" />
+      </video>
+    </div>
+
+    <!-- Scroll Content -->
+    <div class="scroll-track">
+      <section class="section">
+        <div class="box">
+          <h1>Hero Section</h1>
+          <p>Scroll down slowly. The video moves with your scroll progress.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="box">
+          <h2>Second Section</h2>
+          <p>This content exists only to create scrolling distance.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="box">
+          <h2>Third Section</h2>
+          <p>The background video remains fixed and smooth.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="box">
+          <h2>Last Section</h2>
+          <p>Replace with your real website content later.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="box">
+          <h2>Last Section</h2>
+          <p>Replace with your real website content later.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="box">
+          <h2>Last Section</h2>
+          <p>Replace with your real website content later.</p>
+        </div>
+      </section>
+    </div>
+    <script>
+      const video = document.getElementById("scrollVideo");
+
+      let targetTime = 0;
+      let currentTime = 0;
+      let duration = 0;
+      let raf = null;
+
+      video.addEventListener("loadedmetadata", () => {
+        duration = video.duration;
+        currentTime = 0;
+        targetTime = 0;
+
+        function updateTarget() {
+          const maxScroll =
+            document.documentElement.scrollHeight - window.innerHeight;
+
+          const progress = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+
+          targetTime = duration * progress;
+        }
+
+        function animate() {
+          const diff = targetTime - currentTime;
+
+          /* faster smoothing */
+          currentTime += diff * 0.18;
+
+          /* snap when very close */
+          if (Math.abs(diff) < 0.01) {
+            currentTime = targetTime;
+          }
+
+          if (Math.abs(video.currentTime - currentTime) > 0.01) {
+            video.currentTime = currentTime;
+          }
+
+          raf = requestAnimationFrame(animate);
+        }
+
+        window.addEventListener("scroll", updateTarget, { passive: true });
+
+        updateTarget();
+        animate();
+      });
+    </script>
+  </body>
+</html>
